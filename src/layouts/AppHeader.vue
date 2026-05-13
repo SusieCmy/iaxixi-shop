@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, type Component } from "vue";
+import { computed, h, watch, type Component } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   NAvatar,
@@ -15,6 +15,8 @@ import {
 import { LogOutOutline, PersonCircleOutline, ReorderThreeOutline } from "@vicons/ionicons5";
 import { appMenu, type AppMenuItem } from "@/layouts/menu";
 import { BRAND } from "@/theme";
+import { useUserStore } from "@/stores";
+import { useMeQuery, queryClient } from "@/api";
 
 const props = defineProps<{ collapsed: boolean }>();
 const emit = defineEmits<{ "update:collapsed": [value: boolean] }>();
@@ -23,6 +25,27 @@ const route = useRoute();
 const router = useRouter();
 const dialog = useDialog();
 const message = useMessage();
+const userStore = useUserStore();
+
+// 已登录 -> 拉一次 me，刷新本地缓存（角色/头像可能后台被修改）
+const meQuery = useMeQuery(() => userStore.isAuthenticated);
+watch(
+  () => meQuery.data.value,
+  (next) => {
+    if (next) {
+      userStore.updateUser({
+        id: next.id,
+        username: next.username,
+        realName: next.realName,
+        avatar: next.avatar,
+        role: next.role,
+      });
+    }
+  },
+);
+
+const displayName = computed(() => userStore.displayName);
+const avatarText = computed(() => displayName.value.charAt(0) || "管");
 
 function findMenuPath(items: AppMenuItem[], targetKey: string): AppMenuItem[] | null {
   for (const item of items) {
@@ -70,9 +93,10 @@ function handleUserSelect(key: string) {
       positiveText: "退出",
       negativeText: "取消",
       onPositiveClick: () => {
-        localStorage.removeItem("auth:token");
+        userStore.clearSession();
+        queryClient.clear();
         message.success("已退出登录");
-        void router.push("/");
+        void router.replace({ name: "login" });
       },
     });
   }
@@ -113,8 +137,15 @@ function goto(item: AppMenuItem) {
       <button
         class="flex cursor-pointer items-center gap-2 rounded-full px-1.5 py-0.5 hover:bg-rose-soft"
       >
-        <NAvatar round :size="32" :color="BRAND.primary">管</NAvatar>
-        <span class="pr-1 text-sm text-text-primary">管理员</span>
+        <NAvatar
+          round
+          :size="32"
+          :color="BRAND.primary"
+          :src="userStore.user?.avatar || undefined"
+        >
+          {{ avatarText }}
+        </NAvatar>
+        <span class="pr-1 text-sm text-text-primary">{{ displayName }}</span>
       </button>
     </NDropdown>
   </header>

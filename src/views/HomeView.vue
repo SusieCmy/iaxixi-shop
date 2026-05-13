@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { useDialog, useMessage, NButton, NSpace } from "naive-ui";
 import { useRouter } from "vue-router";
+import { BRAND } from "@/theme";
 
 const message = useMessage();
 const dialog = useDialog();
 const router = useRouter();
 
-// 深色 Hero 背景上的 ghost 按钮文字色,引用 tailwind.css 的品牌 token
-const cream = "var(--color-cream)";
+// 深色 Hero 背景上的 ghost 按钮文字色，Naive UI 的 color prop 不接受 CSS 变量，必须传真实色值
+const cream = BRAND.cream;
 
 function handleToast() {
   message.success("欢迎来到暧希曦商城后台 🍓");

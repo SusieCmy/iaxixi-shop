@@ -64,7 +64,7 @@ register("GET", "/products", ({ query }) =>
     const status = q.get("status");
     if (kw && !p.name.includes(kw)) return false;
     if (category && p.categoryId !== category) return false;
-    if (status && p.status !== status) return false;
+    if (status && p.status !== Number(status)) return false;
     return true;
   }),
 );

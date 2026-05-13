@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
-import { NLayout, NLayoutContent, useMessage } from "naive-ui";
+import { NLayout, NLayoutContent } from "naive-ui";
 import AppSider from "@/layouts/AppSider.vue";
 import AppHeader from "@/layouts/AppHeader.vue";
 import { useStorage } from "@/composables/useStorage";
-import { setupHttpErrorReporter } from "@/api";
 
 const collapsed = useStorage("app:sider-collapsed", false);
-
-// 在 Provider 内部注入全局错误报告器,HTTP 失败时统一弹 message
-const message = useMessage();
-setupHttpErrorReporter((err) => {
-  message.error(err.message);
-});
 </script>
 
 <template>

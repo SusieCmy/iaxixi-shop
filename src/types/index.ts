@@ -15,6 +15,7 @@ export interface PageResult<T> {
 
 // ========================= 商品 =========================
 
+// 商品状态：后端用 0/1，前端展示用字面量
 export const PRODUCT_STATUS = {
   online: "在售",
   offline: "下架",
@@ -22,29 +23,68 @@ export const PRODUCT_STATUS = {
 } as const;
 export type ProductStatus = keyof typeof PRODUCT_STATUS;
 
+// 后端 status 数值 ↔ 前端字面量映射
+export function productStatusFromCode(code: number): ProductStatus {
+  return code === 1 ? "online" : "offline";
+}
+export function productStatusToCode(s: ProductStatus): number {
+  return s === "online" ? 1 : 0;
+}
+
 export interface ProductCategory {
   id: string;
   name: string;
-  parentId: string | null;
-  sort: number;
-  cover: string;
+  nameKey: string;
+  icon: string;
+  bgGradient: string;
+  sortOrder: number;
   productCount: number;
   createdAt: string;
+  updatedAt?: string;
 }
 
+export interface ProductSku {
+  id: string;
+  productId: string;
+  skuName: string;
+  skuCode: string;
+  price: number;
+  stock: number;
+  image: string;
+  attributes: Record<string, string>;
+}
+
+/** 商品规格维度定义：[{ name: '颜色', values: ['粉色','白色'] }] */
+export interface SpecOption {
+  name: string;
+  values: string[];
+}
+
+// 列表项（精简）
 export interface Product {
   id: string;
   name: string;
   categoryId: string;
   categoryName: string;
-  cover: string;
+  coverImage: string;
   price: number;
-  originalPrice: number;
+  originalPrice: number | null;
   stock: number;
   sales: number;
-  status: ProductStatus;
   tags: string[];
+  specOptions: SpecOption[];
+  status: number; // 0=下架 1=上架
   createdAt: string;
+}
+
+// 详情（含 SKU、描述、图集）
+export interface ProductDetail extends Product {
+  description: string;
+  images: string[];
+  avgRating: number;
+  reviewCount: number;
+  updatedAt: string;
+  skus: ProductSku[];
 }
 
 export interface ProductStock {

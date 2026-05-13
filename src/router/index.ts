@@ -1,10 +1,20 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
+import { useUserStore } from "@/stores";
 
 const routes: RouteRecordRaw[] = [
-  // 工作台
+  // 登录页（不进主布局，不需要鉴权）
+  {
+    path: "/login",
+    name: "login",
+    component: () => import("@/views/LoginView.vue"),
+    meta: { title: "登录", standalone: true, public: true },
+  },
+
+  // 首页（默认入口 / 别名 /index 均指向欢迎页）
   {
     path: "/",
     name: "home",
+    alias: "/index",
     component: () => import("@/views/HomeView.vue"),
     meta: { title: "首页" },
   },
@@ -39,6 +49,12 @@ const routes: RouteRecordRaw[] = [
     name: "product-stock",
     component: () => import("@/views/product/StockView.vue"),
     meta: { title: "库存管理" },
+  },
+  {
+    path: "/product/review",
+    name: "product-review",
+    component: () => import("@/views/product/ReviewView.vue"),
+    meta: { title: "商品评价" },
   },
 
   // 订单管理
@@ -128,6 +144,25 @@ const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+});
+
+// 全局守卫：未登录访问受保护页面 -> 跳转 /login；已登录访问 /login -> 跳首页
+router.beforeEach((to) => {
+  const isPublic = to.meta?.public === true;
+  const hasToken = !!useUserStore().token;
+
+  if (!isPublic && !hasToken) {
+    return {
+      name: "login",
+      query: to.fullPath && to.fullPath !== "/" ? { redirect: to.fullPath } : undefined,
+    };
+  }
+
+  if (to.name === "login" && hasToken) {
+    return { path: "/" };
+  }
+
+  return true;
 });
 
 router.afterEach((to) => {

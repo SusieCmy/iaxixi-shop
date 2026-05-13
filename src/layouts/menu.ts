@@ -60,6 +60,7 @@ export const appMenu: AppMenuItem[] = [
       { key: "/product/list", label: "商品列表", icon: AppsOutline },
       { key: "/product/category", label: "商品分类", icon: LayersOutline },
       { key: "/product/stock", label: "库存管理", icon: ColorPaletteOutline },
+      { key: "/product/review", label: "商品评价", icon: StarOutline },
     ],
   },
 
