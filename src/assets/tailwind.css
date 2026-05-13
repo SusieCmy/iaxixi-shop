@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* 暧希曦品牌 token (Tailwind v4 @theme)
+ * - color-brand-* : 草莓红主色阶
+ * - color-cream / rose-* : 业务表面色
+ * - color-anchor : 深莓黑锚色
+ * 设计规范来源: uView-Pro-Starter/theme.md
+ */
+@theme {
+  /* 品牌主色 (草莓红色阶) */
+  --color-brand-50: #fdf0f0;
+  --color-brand-100: #fadadd;
+  --color-brand-200: #f9c0c8;
+  --color-brand-300: #e8b8c0;
+  --color-brand-400: #d06080;
+  --color-brand-500: #c45070;
+  --color-brand-600: #a03a55;
+  --color-brand-700: #7a2c40;
+  --color-brand-800: #581f2e;
+  --color-brand-900: #3a1a22;
+
+  /* 业务表面色 */
+  --color-cream: #fdf0f0;
+  --color-rose: #f9e4e6;
+  --color-rose-soft: #fadadd;
+  --color-rose-sakura: #f5e8ec;
+  --color-rose-border: #e8c8d0;
+
+  /* 锚色 */
+  --color-anchor: #3a1a22;
+
+  /* 文字层级 */
+  --color-text-primary: #3a1a22;
+  --color-text-secondary: #b07080;
+  --color-text-tertiary: #d4a0b0;
+
+  /* 字体 */
+  --font-sans:
+    "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+/* 全局基础样式 - 给页面铺一层奶油底,与 Naive UI Layout 协同 */
+html,
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+}
